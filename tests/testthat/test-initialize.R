@@ -165,6 +165,26 @@ test_that("`distinct_initials` remains quiet when initials are unique (#134)", {
   )
 })
 
+test_that("long initials drop final dots when using entire family names (#135)", {
+  df <- data.frame(
+    given_name = c("A", "A", "B", "B", "C", "C"),
+    family_name = c("Bar", "Baz", "de Foo", "de Fop", "Qu", "Qux")
+  )
+  aut <- Plume$new(df, distinct_initials = TRUE)
+
+  expect_equal(
+    aut$data()$initials,
+    c("A.Bar", "A.Baz", "B.d.Foo", "B.d.Fop", "C.Qu", "C.Qux")
+  )
+
+  aut <- Plume$new(df, dotted_initials = FALSE, distinct_initials = TRUE)
+
+  expect_equal(
+    aut$data()$initials,
+    c("ABar", "ABaz", "BdFoo", "BdFop", "CQu", "CQux")
+  )
+})
+
 test_that("`initials_given_name` doesn't make initials in scripts not using letter cases (#73)", {
   aut <- Plume$new(
     data.frame(given_name = "菖蒲", family_name = "佐藤"),

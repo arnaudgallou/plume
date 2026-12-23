@@ -35,7 +35,11 @@ make_initials <- function(x, dot = FALSE) {
 }
 
 lengthen_initials <- function(initials, names) {
-  str_replace(initials, "(?=\\.?$)", get_shortest_unique_suffixes(names))
+  words <- last_word(names)
+  suffixes <- get_shortest_unique_suffixes(words)
+  is_full <- nzchar(suffixes) & nchar(suffixes) == nchar(words) - 1L
+  patterns <- if_else(is_full, "\\.?$", "(?=\\.?$)")
+  str_replace(initials, patterns, suffixes)
 }
 
 last_word <- function(x) {
@@ -52,12 +56,12 @@ get_shortest_unique_suffixes <- function(x) {
   purrr::imap_vec(x, \(value, key) {
     names <- x[-key]
     n_chars <- nchar(value)
-    if (value %in% names || n_chars == 1L) {
+    if (value %in% names || n_chars <= 1L) {
       return("")
     }
     for (i in seq_len(n_chars)[-1]) {
       prefix <- substr(value, 1L, i)
-      if (!any(str_starts(names, prefix))) {
+      if (!any(str_starts(names, prefix)) || i == n_chars) {
         return(stringr::str_sub(prefix, 2L))
       }
     }
